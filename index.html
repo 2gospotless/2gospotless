@@ -2201,6 +2201,196 @@
   </script>
 
 
+<!-- 2GOSPOTLESS SEASONAL CLOSURE POPUP -->
+
+<style>
+  #g2s-seasonal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.76);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  #g2s-seasonal-popup {
+    width: 100%;
+    max-width: 500px;
+    padding: 42px 35px 30px;
+    background: #171717;
+    color: #ffffff;
+    border: 1px solid #ffc21a;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 20px 70px rgba(0,0,0,0.55);
+    animation: g2sPopupIn 0.45s ease;
+  }
+
+  #g2s-seasonal-popup .g2s-brand {
+    color: #ffc21a;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 17px;
+  }
+
+  #g2s-seasonal-popup h2 {
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    margin: 0 0 17px;
+  }
+
+  #g2s-seasonal-popup .g2s-divider {
+    width: 48px;
+    height: 3px;
+    background: #ffc21a;
+    margin: 0 auto 24px;
+  }
+
+  #g2s-seasonal-popup h3 {
+    color: #ffc21a;
+    font-size: 19px;
+    letter-spacing: 1px;
+    margin: 0 0 19px;
+  }
+
+  #g2s-seasonal-popup p {
+    color: #d0d0d0;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0 0 15px;
+  }
+
+  #g2s-seasonal-close {
+    width: 100%;
+    margin-top: 17px;
+    padding: 15px 20px;
+    background: #ffc21a;
+    color: #171717;
+    border: 1px solid #ffc21a;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  #g2s-seasonal-close:hover {
+    background: transparent;
+    color: #ffc21a;
+  }
+
+  #g2s-seasonal-popup .g2s-thanks {
+    color: #999999;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 23px;
+    margin-bottom: 23px;
+  }
+
+  #g2s-seasonal-popup .g2s-logo {
+    display: block;
+    width: 105px;
+    max-height: 85px;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+
+  @keyframes g2sPopupIn {
+    from {
+      opacity: 0;
+      transform: translateY(15px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (max-width: 600px) {
+    #g2s-seasonal-popup {
+      padding: 35px 23px 27px;
+    }
+
+    #g2s-seasonal-popup h2 {
+      font-size: 25px;
+    }
+
+    #g2s-seasonal-popup h3 {
+      font-size: 17px;
+    }
+  }
+</style>
+
+<div id="g2s-seasonal-overlay">
+  <div id="g2s-seasonal-popup">
+
+    <div class="g2s-brand">2GOSPOTLESS</div>
+
+    <h2>CLOSED FOR THE SEASON.</h2>
+
+    <div class="g2s-divider"></div>
+
+    <h3>WE'LL BE BACK IN 2027.</h3>
+
+    <p>
+      Thank you for another incredible season!
+      2GoSpotless is officially closed for the season.
+      We plan to resume detailing services in early 2027.
+    </p>
+
+    <p>
+      Please note that any appointments booked during
+      our seasonal closure will be cancelled.
+      We appreciate your understanding and look forward
+      to serving you again!
+    </p>
+
+    <button id="g2s-seasonal-close" type="button">
+      GOT IT
+    </button>
+
+    <div class="g2s-thanks">
+      THANK YOU FOR CHOOSING 2GOSPOTLESS
+    </div>
+
+    <img
+      class="g2s-logo"
+      src="./assets/logo.png"
+      alt="2GoSpotless Logo"
+    />
+
+  </div>
+</div>
+
+<script>
+(function () {
+  const overlay = document.getElementById(
+    'g2s-seasonal-overlay'
+  );
+
+  const closeButton = document.getElementById(
+    'g2s-seasonal-close'
+  );
+
+  if (overlay && closeButton) {
+    closeButton.addEventListener('click', function () {
+      overlay.style.display = 'none';
+    });
+  }
+})();
+</script>
+
+<!-- END 2GOSPOTLESS SEASONAL POPUP -->
+
 </body>
 
 </html>
