@@ -1,1 +1,595 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Request a personalized mobile detailing quote from 2GoSpotless, serving the Greater Toronto Area.">
+
+  <title>Request a Quote | 2GoSpotless</title>
+
+  <link rel="icon" href="./assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* =====================================
+       REQUEST QUOTE PAGE
+    ===================================== */
+
+    .quote-page {
+      min-height: 100vh;
+      padding: 135px 20px 90px;
+      background: #0b0b0b;
+    }
+
+    .quote-container {
+      width: 100%;
+      max-width: 760px;
+      margin: auto;
+    }
+
+    .quote-heading {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .quote-logo {
+      width: 150px;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto 25px;
+    }
+
+    .quote-heading .section-label {
+      margin-bottom: 14px;
+    }
+
+    .quote-heading h1 {
+      font-size: clamp(2.3rem, 6vw, 3.7rem);
+      letter-spacing: -0.045em;
+      margin-bottom: 15px;
+    }
+
+    .quote-heading h1 span {
+      color: #ffc21a;
+    }
+
+    .quote-heading p {
+      max-width: 540px;
+      margin: auto;
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .quote-card {
+      background: #111111;
+      border: 1px solid #292929;
+      border-radius: 18px;
+      padding: 38px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .quote-section-title {
+      font-size: 0.82rem;
+      color: #ffc21a;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+      margin-bottom: 22px;
+    }
+
+    .quote-divider {
+      height: 1px;
+      background: #292929;
+      margin: 32px 0;
+    }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .quote-field {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quote-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .quote-field label {
+      color: #d0d0d0;
+      font-size: 0.83rem;
+      font-weight: 650;
+    }
+
+    .quote-field input,
+    .quote-field select,
+    .quote-field textarea {
+      width: 100%;
+      min-height: 50px;
+      padding: 14px 15px;
+      background: #242424;
+      color: #f4f4f4;
+      border: 1px solid #383838;
+      border-radius: 8px;
+      outline: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .quote-field input::placeholder,
+    .quote-field textarea::placeholder {
+      color: #858585;
+    }
+
+    .quote-field select {
+      color: #f4f4f4;
+      cursor: pointer;
+    }
+
+    .quote-field select option {
+      background: #242424;
+      color: #f4f4f4;
+    }
+
+    .quote-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .quote-field input:focus,
+    .quote-field select:focus,
+    .quote-field textarea:focus {
+      border-color: #ffc21a;
+      box-shadow: 0 0 0 3px rgba(255,194,26,0.09);
+    }
+
+    .quote-submit {
+      width: 100%;
+      min-height: 55px;
+      margin-top: 28px;
+      border: none;
+      border-radius: 8px;
+      background: #ffc21a;
+      color: #111111;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .quote-submit:hover {
+      background: #ffd04a;
+      transform: translateY(-2px);
+    }
+
+    .quote-submit:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .quote-notice {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: #999999;
+    }
+
+    .quote-status {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .quote-status.success {
+      display: block;
+      background: rgba(45,150,90,0.12);
+      border: 1px solid rgba(45,150,90,0.4);
+      color: #83dfa9;
+    }
+
+    .quote-status.error {
+      display: block;
+      background: rgba(200,50,50,0.12);
+      border: 1px solid rgba(200,50,50,0.4);
+      color: #ff9999;
+    }
+
+    .quote-back {
+      text-align: center;
+      margin-top: 30px;
+      color: #999999;
+      font-size: 0.85rem;
+    }
+
+    .quote-back a {
+      color: #ffc21a;
+      font-weight: 700;
+    }
+
+    /* Spam protection field */
+    .quote-honey {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+    }
+
+    @media (max-width: 600px) {
+      .quote-page {
+        padding: 115px 16px 60px;
+      }
+
+      .quote-card {
+        padding: 25px 19px;
+      }
+
+      .quote-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+      }
+
+      .quote-field.full {
+        grid-column: auto;
+      }
+
+      .quote-logo {
+        width: 125px;
+      }
+
+      .quote-heading {
+        margin-bottom: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+
+  <header class="header">
+    <div class="container header-inner">
+
+      <a href="index.html" class="logo-link">
+        <img
+          src="./assets/logo.png"
+          alt="2GoSpotless"
+          class="logo"
+        >
+      </a>
+
+      <nav class="desktop-menu">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#services">Services</a>
+        <a href="index.html#work">Our Work</a>
+        <a href="interactive.html">Interactive Experience</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="https://2gospotless.setmore.com/"
+           target="_blank"
+           class="book-button">BOOK NOW</a>
+      </nav>
+
+      <button
+        class="mobile-menu-button"
+        id="mobileMenuButton"
+        aria-label="Open menu"
+      >
+        ☰
+      </button>
+
+    </div>
+
+    <nav class="mobile-menu" id="mobileMenu">
+      <a href="index.html#home">Home</a>
+      <a href="index.html#services">Services</a>
+      <a href="index.html#work">Our Work</a>
+      <a href="interactive.html">Interactive Experience</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://2gospotless.setmore.com/">BOOK NOW</a>
+    </nav>
+  </header>
+
+
+  <!-- REQUEST QUOTE -->
+
+  <main class="quote-page">
+
+    <div class="quote-container">
+
+      <div class="quote-heading">
+
+        <img
+          src="./assets/logo.png"
+          alt="2GoSpotless Logo"
+          class="quote-logo"
+        >
+
+        <p class="section-label">LET'S GET STARTED</p>
+
+        <h1>
+          REQUEST A <span>QUOTE.</span>
+        </h1>
+
+        <p>
+          Tell us a little about your vehicle and the service
+          you're interested in. We'll get back to you shortly
+          with more information.
+        </p>
+
+      </div>
+
+
+      <!-- FORM -->
+
+      <form
+        class="quote-card"
+        id="quoteForm"
+        action="https://formspree.io/f/xvkrzwar"
+        method="POST"
+      >
+
+        <input
+          type="hidden"
+          name="_subject"
+          value="New 2GoSpotless Quote Request"
+        >
+
+        <div class="quote-honey" aria-hidden="true">
+          <label>
+            Leave this field empty
+            <input type="text" name="_gotcha" tabindex="-1">
+          </label>
+        </div>
+
+
+        <!-- CUSTOMER INFORMATION -->
+
+        <h2 class="quote-section-title">
+          YOUR INFORMATION
+        </h2>
+
+        <div class="quote-grid">
+
+          <div class="quote-field full">
+            <label for="name">Full Name *</label>
+            <input
+              type="text"
+              id="name"
+              name="Full Name"
+              placeholder="Enter your full name"
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="quote-field">
+            <label for="email">Email Address *</label>
+            <input
+              type="email"
+              id="email"
+              name="Email"
+              placeholder="Enter your email"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="quote-field">
+            <label for="phone">Phone Number *</label>
+            <input
+              type="tel"
+              id="phone"
+              name="Phone Number"
+              placeholder="Enter your phone number"
+              autocomplete="tel"
+              required
+            >
+          </div>
+
+        </div>
+
+
+        <div class="quote-divider"></div>
+
+
+        <!-- VEHICLE INFORMATION -->
+
+        <h2 class="quote-section-title">
+          VEHICLE INFORMATION
+        </h2>
+
+        <div class="quote-grid">
+
+          <div class="quote-field">
+            <label for="make">Vehicle Make *</label>
+            <input
+              type="text"
+              id="make"
+              name="Vehicle Make"
+              placeholder="e.g. Volkswagen"
+              required
+            >
+          </div>
+
+          <div class="quote-field">
+            <label for="model">Vehicle Model *</label>
+            <input
+              type="text"
+              id="model"
+              name="Vehicle Model"
+              placeholder="e.g. Golf GTI"
+              required
+            >
+          </div>
+
+          <div class="quote-field">
+            <label for="year">Year of Production *</label>
+            <input
+              type="number"
+              id="year"
+              name="Vehicle Year"
+              placeholder="e.g. 2022"
+              min="1900"
+              max="2100"
+              required
+            >
+          </div>
+
+          <div class="quote-field">
+            <label for="service">Service Interested In *</label>
+            <select
+              id="service"
+              name="Service Interested In"
+              required
+            >
+              <option value="" disabled selected>
+                Select a service
+              </option>
+              <option>Bronze Package</option>
+              <option>Silver Package</option>
+              <option>Presidential Touch</option>
+              <option>Exterior Maintenance</option>
+              <option>Gold Package</option>
+              <option>Ceramic Coating</option>
+              <option>Paint Correction</option>
+              <option>Headlight Restoration</option>
+              <option>Outside+ Premium Wash</option>
+              <option>Engine Wash</option>
+              <option>Pet Hair Removal</option>
+              <option>Odor Removal</option>
+              <option>Multiple Services</option>
+              <option>Not Sure Yet</option>
+            </select>
+          </div>
+
+          <div class="quote-field full">
+            <label for="details">
+              Additional Details (Optional)
+            </label>
+            <textarea
+              id="details"
+              name="Additional Details"
+              placeholder="Tell us anything else we should know about your vehicle or what you're looking to have done..."
+            ></textarea>
+          </div>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="quote-submit"
+          id="quoteSubmit"
+        >
+          SUBMIT QUOTE REQUEST
+        </button>
+
+        <div
+          class="quote-status"
+          id="quoteStatus"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <p class="quote-notice">
+          Please enter your vehicle make, model and year of
+          production for an accurate quote. We will get back
+          to you shortly via email, text or phone call.
+        </p>
+
+      </form>
+
+
+      <div class="quote-back">
+        <a href="index.html">← BACK TO 2GOSPOTLESS</a>
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+    <div class="container">
+      <p>© <span id="currentYear"></span> 2GoSpotless. All rights reserved.</p>
+    </div>
+  </footer>
+
+
+  <!-- EXISTING WEBSITE SCRIPT -->
+
+  <script src="script.js"></script>
+
+
+  <!-- FORM SUBMISSION -->
+
+  <script>
+    const quoteForm = document.getElementById("quoteForm");
+    const quoteStatus = document.getElementById("quoteStatus");
+    const quoteSubmit = document.getElementById("quoteSubmit");
+
+    quoteForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      quoteStatus.className = "quote-status";
+      quoteStatus.textContent = "";
+
+      quoteSubmit.disabled = true;
+      quoteSubmit.textContent = "SENDING REQUEST...";
+
+      try {
+        const response = await fetch(quoteForm.action, {
+          method: "POST",
+          body: new FormData(quoteForm),
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (response.ok) {
+          quoteStatus.textContent =
+            "Your quote request has been submitted successfully! We'll be in touch shortly.";
+
+          quoteStatus.className = "quote-status success";
+
+          quoteForm.reset();
+
+        } else {
+          throw new Error("Submission failed");
+        }
+
+      } catch (error) {
+        quoteStatus.textContent =
+          "Something went wrong. Please try again or contact us directly.";
+
+        quoteStatus.className = "quote-status error";
+      }
+
+      quoteSubmit.disabled = false;
+      quoteSubmit.textContent = "SUBMIT QUOTE REQUEST";
+    });
+
+
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
+
