@@ -2180,4 +2180,34 @@ button,
   }
 }
 </style>
+/* SERVICES + QUOTE BUTTONS */
+.services-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.quote-toggle {
+  text-decoration: none;
+  background: #ffc21a;
+  color: #0b0b0b;
+  border: 1px solid #ffc21a;
+}
+
+.quote-toggle:hover {
+  background: transparent;
+  color: #ffc21a;
+}
+
+.quote-toggle .services-arrow {
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .services-toggle-wrap {
+    gap: 10px;
+  }
+}
 
