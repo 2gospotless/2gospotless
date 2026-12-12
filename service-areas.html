@@ -6,14 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>2GoSpotless | GTA Mobile Detailing Service Areas</title>
+
 <meta name="description" content="2GoSpotless provides premium mobile auto detailing across Toronto, Peel, York, Durham and Halton. Find your area and request a free quote.">
 
 <link rel="icon" href="./assets/logo.png">
 
-<!-- LEAFLET MAP -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
+
 :root {
   --gold: #d6ae35;
   --gold-light: #f0d477;
@@ -47,11 +48,11 @@ a {
   text-decoration: none;
 }
 
-button, input {
+button, input, select {
   font: inherit;
 }
 
-button {
+button, select {
   cursor: pointer;
 }
 
@@ -241,6 +242,11 @@ button {
   font-size: 13px;
 }
 
+.section-heading .eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+}
+
 /* AREA FINDER */
 
 .finder-card {
@@ -322,35 +328,43 @@ button {
   letter-spacing: 1px;
 }
 
-/* MAP */
+/* MAP LAYOUT */
 
 .map-layout {
   display: grid;
-  grid-template-columns: 1.5fr .8fr;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, .85fr);
   gap: 20px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .map-frame {
-  min-height: 490px;
+  height: 490px;
   background: #171717;
   border: 1px solid var(--border);
   position: relative;
+  overflow: hidden;
 }
 
 #serviceMap {
-  height: 490px;
+  height: 100%;
   width: 100%;
-  background: #171717;
+  background: #181818;
   z-index: 1;
+}
+
+/* DARK MAP FILTER */
+/* Only affects map tiles, not gold markers */
+
+#serviceMap .leaflet-tile-pane {
+  filter: grayscale(100%) invert(100%) brightness(90%) contrast(90%);
 }
 
 .map-tag {
   position: absolute;
   z-index: 500;
   top: 15px;
-  left: 15px;
-  background: rgba(8,8,8,.9);
+  right: 15px;
+  background: rgba(8,8,8,.94);
   border: 1px solid rgba(214,174,53,.5);
   color: var(--gold-light);
   padding: 9px 13px;
@@ -360,16 +374,101 @@ button {
   pointer-events: none;
 }
 
+.map-status {
+  display: none;
+  position: absolute;
+  z-index: 600;
+  bottom: 35px;
+  left: 15px;
+  right: 15px;
+  padding: 12px;
+  background: #111;
+  border: 1px solid var(--gold);
+  color: white;
+  font-size: 12px;
+}
+
+/* CITY DROPDOWN PANEL */
+
 .selected-area {
   background: var(--panel);
   border: 1px solid var(--border);
   padding: 30px;
+  min-height: 490px;
   display: flex;
   flex-direction: column;
 }
 
 .selected-area .eyebrow {
   margin-bottom: 14px;
+}
+
+.city-label {
+  display: block;
+  color: #ddd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.select-wrapper {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.select-wrapper::after {
+  content: "";
+  position: absolute;
+  right: 19px;
+  top: 19px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.city-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  background: #090909;
+  color: white;
+  border: 1px solid rgba(214,174,53,.5);
+  padding: 15px 40px 15px 16px;
+  font-size: 13px;
+  outline: none;
+  border-radius: 0;
+  color-scheme: dark;
+  transition: .25s;
+}
+
+.city-select:hover,
+.city-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(214,174,53,.08);
+}
+
+.city-select option {
+  background: #151515;
+  color: white;
+}
+
+.city-select optgroup {
+  background: #151515;
+  color: var(--gold);
+}
+
+.selected-region {
+  color: var(--gold) !important;
+  font-size: 10px !important;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 10px;
 }
 
 .selected-area h3 {
@@ -388,11 +487,18 @@ button {
   border-top: 1px solid var(--border);
   margin-top: 25px;
   padding-top: 20px;
+  margin-bottom: 25px;
 }
 
 .selected-area .button-gold {
   margin-top: auto;
-  align-self: flex-start;
+  width: 100%;
+}
+
+.other-area {
+  margin-top: 15px;
+  font-size: 11px !important;
+  color: #888 !important;
 }
 
 .map-legend {
@@ -421,53 +527,75 @@ button {
   margin-right: 7px;
 }
 
-/* TOWN CARDS */
+/* LEAFLET CUSTOM STYLING */
 
-.town-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+.leaflet-container {
+  font-family: Arial, sans-serif;
 }
 
-.town-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 23px;
-  text-align: left;
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #111;
   color: white;
-  transition: .25s;
-  min-height: 155px;
 }
 
-.town-card:hover,
-.town-card.active {
-  border-color: var(--gold);
-  background: #19170f;
+.leaflet-popup-content-wrapper {
+  border: 1px solid rgba(214,174,53,.4);
+  border-radius: 4px;
 }
 
-.town-region {
-  color: var(--gold);
-  font-size: 9px;
-  letter-spacing: 2px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.town-card h3 {
-  font-size: 21px;
-  margin: 8px 0;
-}
-
-.town-card p {
-  color: var(--muted);
-  font-size: 11px;
+.leaflet-popup-content {
+  font-size: 12px;
   line-height: 1.7;
 }
 
-.other-area {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 25px;
+.leaflet-popup-content strong {
+  color: var(--gold);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: #aaa;
+}
+
+.leaflet-bar {
+  border: 1px solid #444 !important;
+  box-shadow: none !important;
+}
+
+.leaflet-bar a {
+  background: #111 !important;
+  color: var(--gold) !important;
+  border-bottom-color: #333 !important;
+}
+
+.leaflet-bar a:hover {
+  background: #252525 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(10,10,10,.85) !important;
+  color: #aaa !important;
+  font-size: 9px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #bbb !important;
+}
+
+.g2s-marker-dot {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #f0c746;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: 0 0 12px rgba(240,199,70,.8);
+  transition: .2s;
+}
+
+.g2s-marker-dot.active {
+  background: var(--gold);
+  box-shadow: 0 0 18px rgba(240,199,70,1);
+  transform: scale(1.3);
 }
 
 /* HOW IT WORKS */
@@ -594,39 +722,16 @@ button {
   text-align: right;
 }
 
-/* LEAFLET CUSTOM LOOK */
-
-.leaflet-container {
-  font-family: Arial, sans-serif;
-}
-
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-  background: #111;
-  color: white;
-}
-
-.leaflet-popup-content {
-  font-size: 12px;
-}
-
-.leaflet-popup-content strong {
-  color: var(--gold);
-}
-
 /* MOBILE */
 
 @media(max-width: 800px) {
+
   .map-layout {
     grid-template-columns: 1fr;
   }
 
   .selected-area {
-    min-height: 280px;
-  }
-
-  .town-grid {
-    grid-template-columns: repeat(2, 1fr);
+    min-height: auto;
   }
 
   .process-grid {
@@ -638,12 +743,14 @@ button {
     display: block;
   }
 
-  .section-heading p {
+  .section-heading > p {
     margin-top: 15px;
   }
+
 }
 
 @media(max-width: 550px) {
+
   .header-inner {
     min-height: 72px;
   }
@@ -702,26 +809,17 @@ button {
     min-height: 48px;
   }
 
-  #serviceMap {
+  .map-frame {
     height: 370px;
   }
 
-  .map-frame {
-    min-height: 370px;
+  .map-tag {
+    font-size: 8px;
+    padding: 8px 10px;
   }
 
-  .town-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .town-card {
-    padding: 16px;
-    min-height: 150px;
-  }
-
-  .town-card h3 {
-    font-size: 17px;
+  .selected-area {
+    padding: 23px;
   }
 
   .process-grid {
@@ -736,15 +834,19 @@ button {
   .footer p {
     text-align: center;
   }
+
 }
+
 </style>
 </head>
 
 <body>
 
 <!-- HEADER -->
+
 <header class="site-header">
   <div class="container header-inner">
+
     <a class="brand" href="index.html">
       <img src="./assets/logo.png" alt="2GoSpotless">
     </a>
@@ -756,15 +858,20 @@ button {
     <a class="header-quote" href="requestquote.html">
       Get a free quote
     </a>
+
   </div>
 </header>
 
 <main>
 
 <!-- HERO -->
+
 <section class="hero">
   <div class="container">
-    <p class="eyebrow">Greater Toronto Area / Mobile only</p>
+
+    <p class="eyebrow">
+      Greater Toronto Area / Mobile only
+    </p>
 
     <h1>
       Mobile detailing<br>
@@ -779,49 +886,69 @@ button {
     </p>
 
     <div class="hero-actions">
-      <a class="button-gold" href="#area-finder">Find my area</a>
-      <a class="button-outline" href="requestquote.html">Request a quote</a>
+      <a class="button-gold" href="#area-finder">
+        Find my area
+      </a>
+
+      <a class="button-outline" href="requestquote.html">
+        Request a quote
+      </a>
     </div>
+
   </div>
 </section>
 
 <!-- STATS -->
+
 <section class="container">
   <div class="stats">
+
     <div class="stat">
       <span class="stat-number">5</span>
       <span class="stat-label">GTA regions</span>
-      <span class="stat-description">Across the Greater Toronto Area</span>
+      <span class="stat-description">
+        Across the Greater Toronto Area
+      </span>
     </div>
 
     <div class="stat">
       <span class="stat-number">14+</span>
       <span class="stat-label">Listed cities</span>
-      <span class="stat-description">Explore our service locations</span>
+      <span class="stat-description">
+        Explore our service locations
+      </span>
     </div>
 
     <div class="stat">
       <span class="stat-number">100%</span>
       <span class="stat-label">Mobile service</span>
-      <span class="stat-description">We come directly to you</span>
+      <span class="stat-description">
+        We come directly to you
+      </span>
     </div>
 
     <div class="stat">
       <span class="stat-number">FREE</span>
       <span class="stat-label">Personalized quotes</span>
-      <span class="stat-description">No obligation to book</span>
+      <span class="stat-description">
+        No obligation to book
+      </span>
     </div>
+
   </div>
 </section>
 
 <!-- AREA FINDER -->
+
 <section class="section" id="area-finder">
   <div class="container">
+
     <div class="section-heading">
       <div>
         <p class="eyebrow">Check your location</p>
         <h2>Do we come to you?</h2>
       </div>
+
       <p>
         Search your city or neighbourhood to explore our
         listed service locations.
@@ -829,17 +956,25 @@ button {
     </div>
 
     <div class="finder-card">
+
       <h3>Find your service area.</h3>
+
       <p>Enter a GTA city or neighbourhood below.</p>
 
       <div class="search-row">
+
         <input
           type="text"
           id="areaSearch"
           placeholder="e.g. Scarborough, Mississauga, Markham..."
           autocomplete="off"
+          aria-label="Search your city or neighbourhood"
         >
-        <button type="button" id="searchButton">CHECK AREA</button>
+
+        <button type="button" id="searchButton">
+          CHECK AREA
+        </button>
+
       </div>
 
       <div class="search-hint">
@@ -849,191 +984,192 @@ button {
       <div class="search-result" id="searchResult" aria-live="polite">
         <strong id="resultTitle"></strong>
         <p id="resultDescription"></p>
-        <a id="resultLink" href="requestquote.html">REQUEST A QUOTE →</a>
+
+        <a id="resultLink" href="requestquote.html">
+          REQUEST A QUOTE →
+        </a>
       </div>
+
     </div>
   </div>
 </section>
 
-<!-- MAP -->
-<section class="section">
+<!-- MAP AND CITY DROPDOWN -->
+
+<section class="section" id="coverage">
   <div class="container">
+
     <div class="section-heading">
+
       <div>
         <p class="eyebrow">Our coverage</p>
         <h2>Mobile service area.</h2>
       </div>
+
       <p>
-        Explore our GTA coverage and select a city to see
-        more information.
+        Select your city from the dropdown or explore
+        our interactive GTA coverage map.
       </p>
+
     </div>
 
     <div class="map-layout">
+
+      <!-- MAP LEFT SIDE -->
+
       <div>
+
         <div class="map-frame">
-          <div class="map-tag">2GOSPOTLESS / GTA COVERAGE</div>
+
+          <div class="map-tag">
+            2GOSPOTLESS / GTA COVERAGE
+          </div>
+
           <div id="serviceMap"></div>
+
+          <div class="map-status" id="mapStatus" role="status">
+            Map tiles are temporarily unavailable.
+            You can still select your city and request a quote.
+          </div>
+
         </div>
 
         <div class="map-legend">
-          <span><i class="legend-dot"></i> Listed service locations</span>
-          <span><i class="legend-outline"></i> GTA coverage guide</span>
+
+          <span>
+            <i class="legend-dot"></i>
+            Listed service locations
+          </span>
+
+          <span>
+            <i class="legend-outline"></i>
+            GTA coverage guide
+          </span>
+
         </div>
+
       </div>
 
+      <!-- DROPDOWN RIGHT SIDE -->
+
       <aside class="selected-area" id="selectedArea">
-        <p class="eyebrow">Selected area</p>
-        <h3 id="selectedCity">Greater Toronto Area</h3>
-        <p id="selectedDescription">
-          Select one of the listed cities to explore our mobile
-          detailing coverage. We travel directly to your location.
+
+        <p class="eyebrow">Find your location</p>
+
+        <label class="city-label" for="citySelect">
+          Select your city
+        </label>
+
+        <div class="select-wrapper">
+
+          <select class="city-select" id="citySelect">
+
+            <option value="">
+              Choose your city...
+            </option>
+
+            <optgroup label="Toronto">
+              <option value="Toronto">Toronto</option>
+              <option value="North York">North York</option>
+              <option value="Scarborough">Scarborough</option>
+              <option value="Etobicoke">Etobicoke</option>
+            </optgroup>
+
+            <optgroup label="Peel Region">
+              <option value="Mississauga">Mississauga</option>
+              <option value="Brampton">Brampton</option>
+            </optgroup>
+
+            <optgroup label="York Region">
+              <option value="Vaughan">Vaughan</option>
+              <option value="Markham">Markham</option>
+              <option value="Richmond Hill">Richmond Hill</option>
+            </optgroup>
+
+            <optgroup label="Durham Region">
+              <option value="Pickering">Pickering</option>
+              <option value="Ajax">Ajax</option>
+              <option value="Whitby">Whitby</option>
+            </optgroup>
+
+            <optgroup label="Halton Region">
+              <option value="Oakville">Oakville</option>
+              <option value="Burlington">Burlington</option>
+            </optgroup>
+
+          </select>
+
+        </div>
+
+        <p class="selected-region" id="selectedRegion">
+          Greater Toronto Area
+        </p>
+
+        <h3 id="selectedCity">
+          We come to you.
+        </h3>
+
+        <p id="selectedDescription" aria-live="polite">
+          Select your city to explore our mobile detailing
+          coverage. We travel directly to your home,
+          driveway or suitable workplace.
         </p>
 
         <div class="area-note">
+
           <p>
-            <strong style="color:white">Mobile detailing</strong><br>
-            Service is performed at your location. A suitable
-            water connection and electrical outlet are required.
+            <strong style="color:white">
+              Mobile detailing
+            </strong>
+            <br>
+
+            Service is performed at your location.
+            A suitable water connection and electrical
+            outlet are required.
           </p>
+
         </div>
 
         <a class="button-gold" id="selectedQuote" href="requestquote.html">
           Request a quote
         </a>
+
+        <p class="other-area">
+          Don't see your city? Submit your address through
+          our quote form and we'll confirm availability.
+        </p>
+
       </aside>
-    </div>
-  </div>
-</section>
-
-<!-- CITY DIRECTORY -->
-<section class="section">
-  <div class="container">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Explore our locations</p>
-        <h2>Pick your city.</h2>
-      </div>
-      <p>
-        Select a location to view it on the map and begin
-        your quote request.
-      </p>
-    </div>
-
-    <div class="town-grid" id="townGrid">
-
-      <button class="town-card" data-city="Toronto">
-        <span class="town-region">Toronto</span>
-        <h3>Toronto</h3>
-        <p>Downtown, Midtown, East York and surrounding areas.</p>
-      </button>
-
-      <button class="town-card" data-city="North York">
-        <span class="town-region">Toronto</span>
-        <h3>North York</h3>
-        <p>North York, Willowdale and nearby neighbourhoods.</p>
-      </button>
-
-      <button class="town-card" data-city="Scarborough">
-        <span class="town-region">Toronto</span>
-        <h3>Scarborough</h3>
-        <p>Scarborough and surrounding communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Etobicoke">
-        <span class="town-region">Toronto</span>
-        <h3>Etobicoke</h3>
-        <p>Etobicoke and west Toronto communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Mississauga">
-        <span class="town-region">Peel Region</span>
-        <h3>Mississauga</h3>
-        <p>Mississauga and surrounding communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Brampton">
-        <span class="town-region">Peel Region</span>
-        <h3>Brampton</h3>
-        <p>Brampton and nearby neighbourhoods.</p>
-      </button>
-
-      <button class="town-card" data-city="Vaughan">
-        <span class="town-region">York Region</span>
-        <h3>Vaughan</h3>
-        <p>Vaughan, Woodbridge and surrounding areas.</p>
-      </button>
-
-      <button class="town-card" data-city="Markham">
-        <span class="town-region">York Region</span>
-        <h3>Markham</h3>
-        <p>Markham and nearby communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Richmond Hill">
-        <span class="town-region">York Region</span>
-        <h3>Richmond Hill</h3>
-        <p>Richmond Hill and surrounding areas.</p>
-      </button>
-
-      <button class="town-card" data-city="Pickering">
-        <span class="town-region">Durham Region</span>
-        <h3>Pickering</h3>
-        <p>Pickering and nearby communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Ajax">
-        <span class="town-region">Durham Region</span>
-        <h3>Ajax</h3>
-        <p>Ajax and surrounding neighbourhoods.</p>
-      </button>
-
-      <button class="town-card" data-city="Whitby">
-        <span class="town-region">Durham Region</span>
-        <h3>Whitby</h3>
-        <p>Whitby and nearby communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Oakville">
-        <span class="town-region">Halton Region</span>
-        <h3>Oakville</h3>
-        <p>Oakville and surrounding communities.</p>
-      </button>
-
-      <button class="town-card" data-city="Burlington">
-        <span class="town-region">Halton Region</span>
-        <h3>Burlington</h3>
-        <p>Burlington and nearby neighbourhoods.</p>
-      </button>
 
     </div>
-
-    <p class="other-area">
-      Located elsewhere in the GTA? Send us your address through
-      the quote form and we'll confirm whether we can accommodate
-      your location.
-    </p>
   </div>
 </section>
 
 <!-- MOBILE PROCESS -->
+
 <section class="section">
   <div class="container">
+
     <div class="section-heading">
+
       <div>
         <p class="eyebrow">The 2GoSpotless experience</p>
         <h2>We bring the detail to you.</h2>
       </div>
+
       <p>
         No shop visit required. Your vehicle gets professional
         attention at your chosen location.
       </p>
+
     </div>
 
     <div class="process-grid">
+
       <div class="process-card">
         <span class="process-number">01</span>
         <h3>Choose your area</h3>
+
         <p>
           Find your city and send us your vehicle details
           through our quote request form.
@@ -1043,6 +1179,7 @@ button {
       <div class="process-card">
         <span class="process-number">02</span>
         <h3>Get your quote</h3>
+
         <p>
           We review your vehicle and requested service
           before getting back to you.
@@ -1052,6 +1189,7 @@ button {
       <div class="process-card">
         <span class="process-number">03</span>
         <h3>We come to you</h3>
+
         <p>
           We arrive at your home or chosen location
           with our detailing equipment.
@@ -1061,90 +1199,135 @@ button {
       <div class="process-card">
         <span class="process-number">04</span>
         <h3>Enjoy spotless</h3>
+
         <p>
           Your vehicle receives professional detailing
           without you needing to travel to a shop.
         </p>
       </div>
+
     </div>
 
     <div style="margin-top:35px;padding:20px;background:#151515;border:1px solid var(--border);">
+
       <p style="font-size:12px;color:#aaa;">
-        <strong style="color:var(--gold);">PLEASE NOTE:</strong>
-        Customers must provide access to a water connection and
-        electrical outlet at the service location.
+
+        <strong style="color:var(--gold);">
+          PLEASE NOTE:
+        </strong>
+
+        Customers must provide access to a water connection
+        and electrical outlet at the service location.
+
       </p>
+
     </div>
+
   </div>
 </section>
 
 <!-- FAQ -->
+
 <section class="section">
   <div class="container">
+
     <div class="section-heading">
+
       <div>
         <p class="eyebrow">Coverage / FAQ</p>
         <h2>Questions, answered.</h2>
       </div>
+
       <p>
-        A few things to know before requesting your mobile
-        detailing appointment.
+        A few things to know before requesting your
+        mobile detailing appointment.
       </p>
+
     </div>
 
     <div class="faq-wrap">
 
       <details class="faq-item">
-        <summary>Do you come directly to my home?</summary>
+
+        <summary>
+          Do you come directly to my home?
+        </summary>
+
         <p>
           Yes. 2GoSpotless is a mobile detailing service.
           We travel to your home or another suitable location
           within our service area.
         </p>
+
       </details>
 
       <details class="faq-item">
-        <summary>What areas do you service?</summary>
+
+        <summary>
+          What areas do you service?
+        </summary>
+
         <p>
           Our listed coverage includes Toronto, Peel, York,
-          Durham and Halton regions. Use the city directory
-          above or contact us to confirm your exact location.
+          Durham and Halton regions. Use the city dropdown
+          beside the map or contact us to confirm your exact location.
         </p>
+
       </details>
 
       <details class="faq-item">
-        <summary>Do I need to provide water and electricity?</summary>
+
+        <summary>
+          Do I need to provide water and electricity?
+        </summary>
+
         <p>
           Yes. Customers must provide access to a suitable
           water connection and electrical outlet at the
           detailing location.
         </p>
+
       </details>
 
       <details class="faq-item">
-        <summary>How do I get a price?</summary>
+
+        <summary>
+          How do I get a price?
+        </summary>
+
         <p>
           Submit a quote request with your vehicle make,
           model, year and requested service. Pricing may
           vary depending on vehicle size and condition.
         </p>
+
       </details>
 
       <details class="faq-item">
-        <summary>What if my city is not listed?</summary>
+
+        <summary>
+          What if my city is not listed?
+        </summary>
+
         <p>
           Send us your address through the quote form.
           We'll review your location and let you know
           whether we can accommodate it.
         </p>
+
       </details>
 
       <details class="faq-item">
-        <summary>Are quotes free?</summary>
+
+        <summary>
+          Are quotes free?
+        </summary>
+
         <p>
           Yes. You can request a personalized quote without
           any obligation to book.
         </p>
+
       </details>
 
     </div>
@@ -1152,9 +1335,13 @@ button {
 </section>
 
 <!-- FINAL CTA -->
+
 <section class="final-cta">
   <div class="container">
-    <p class="eyebrow">2GoSpotless / Mobile detailing</p>
+
+    <p class="eyebrow">
+      2GoSpotless / Mobile detailing
+    </p>
 
     <h2>
       Your vehicle.<br>
@@ -1169,14 +1356,17 @@ button {
     <a class="button-gold" href="requestquote.html">
       Request your free quote
     </a>
+
   </div>
 </section>
 
 </main>
 
 <!-- FOOTER -->
+
 <footer class="footer">
   <div class="container footer-inner">
+
     <a href="index.html">
       <img src="./assets/logo.png" alt="2GoSpotless">
     </a>
@@ -1185,235 +1375,535 @@ button {
       © 2026 2GoSpotless. All rights reserved.<br>
       Premium Mobile Auto Detailing / Greater Toronto Area
     </p>
+
   </div>
 </footer>
 
-<!-- LEAFLET MAP SCRIPT -->
+<!-- LEAFLET SCRIPT -->
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+
 (function () {
 
   const cities = {
+
     "Toronto": {
-      coords: [-79.3832, 43.6532],
+      coords: [43.6532, -79.3832],
       region: "Toronto",
       description: "Mobile detailing in Toronto, including Downtown, Midtown, East York and surrounding communities."
     },
+
     "North York": {
-      coords: [-79.4163, 43.7615],
+      coords: [43.7615, -79.4163],
       region: "Toronto",
       description: "Mobile detailing in North York, including Willowdale and surrounding neighbourhoods."
     },
+
     "Scarborough": {
-      coords: [-79.2578, 43.7731],
+      coords: [43.7731, -79.2578],
       region: "Toronto",
       description: "Mobile detailing throughout Scarborough and nearby Toronto communities."
     },
+
     "Etobicoke": {
-      coords: [-79.5671, 43.6205],
+      coords: [43.6205, -79.5671],
       region: "Toronto",
       description: "Mobile detailing in Etobicoke and west Toronto communities."
     },
+
     "Mississauga": {
-      coords: [-79.6441, 43.5890],
+      coords: [43.5890, -79.6441],
       region: "Peel Region",
       description: "Mobile detailing in Mississauga and surrounding Peel communities."
     },
+
     "Brampton": {
-      coords: [-79.7624, 43.7315],
+      coords: [43.7315, -79.7624],
       region: "Peel Region",
       description: "Mobile detailing in Brampton and surrounding neighbourhoods."
     },
+
     "Vaughan": {
-      coords: [-79.5080, 43.8372],
+      coords: [43.8372, -79.5080],
       region: "York Region",
       description: "Mobile detailing in Vaughan, Woodbridge and surrounding communities."
     },
+
     "Markham": {
-      coords: [-79.3370, 43.8561],
+      coords: [43.8561, -79.3370],
       region: "York Region",
       description: "Mobile detailing throughout Markham and surrounding areas."
     },
+
     "Richmond Hill": {
-      coords: [-79.4370, 43.8828],
+      coords: [43.8828, -79.4370],
       region: "York Region",
       description: "Mobile detailing in Richmond Hill and nearby communities."
     },
+
     "Pickering": {
-      coords: [-79.0850, 43.8384],
+      coords: [43.8384, -79.0850],
       region: "Durham Region",
       description: "Mobile detailing in Pickering and nearby Durham communities."
     },
+
     "Ajax": {
-      coords: [-79.0204, 43.8509],
+      coords: [43.8509, -79.0204],
       region: "Durham Region",
       description: "Mobile detailing in Ajax and surrounding neighbourhoods."
     },
+
     "Whitby": {
-      coords: [-78.9428, 43.8975],
+      coords: [43.8975, -78.9428],
       region: "Durham Region",
       description: "Mobile detailing in Whitby and surrounding communities."
     },
+
     "Oakville": {
-      coords: [-79.6877, 43.4675],
+      coords: [43.4675, -79.6877],
       region: "Halton Region",
       description: "Mobile detailing in Oakville and surrounding areas."
     },
+
     "Burlington": {
-      coords: [-79.7990, 43.3255],
+      coords: [43.3255, -79.7990],
       region: "Halton Region",
       description: "Mobile detailing in Burlington and nearby communities."
     }
+
   };
 
-const map = L.map('serviceMap', {
-  scrollWheelZoom: false,
-  zoomControl: true
-}).setView([43.70, -79.42], 9);
+  const citySelect = document.getElementById('citySelect');
+  const mapStatus = document.getElementById('mapStatus');
 
-  // Dark map tiles
-L.tileLayer(
-  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
-    className: 'dark-map-tiles'
-  }
-).addTo(map);
-  // GTA coverage guide - illustrative outer boundary,
-  // not a surveyed municipal boundary.
-  const coverageGuide = [
-    [43.20, -79.91],
-    [43.28, -79.82],
-    [43.38, -79.80],
-    [43.47, -79.78],
-    [43.53, -79.74],
-    [43.60, -79.73],
-    [43.68, -79.76],
-    [43.76, -79.79],
-    [43.85, -79.78],
-    [43.94, -79.68],
-    [44.02, -79.51],
-    [44.04, -79.30],
-    [43.99, -79.12],
-    [43.94, -78.90],
-    [43.84, -78.83],
-    [43.73, -78.84],
-    [43.61, -78.91],
-    [43.49, -79.00],
-    [43.38, -79.13],
-    [43.28, -79.34],
-    [43.20, -79.58],
-    [43.20, -79.91]
-  ];
-
-  L.polygon(coverageGuide, {
-    color: '#d6ae35',
-    weight: 2,
-    opacity: .9,
-    fillColor: '#d6ae35',
-    fillOpacity: .10,
-    dashArray: '7 6'
-  }).addTo(map).bindPopup(
-    '<strong>2GoSpotless GTA coverage guide</strong><br>Contact us to confirm your exact address.'
-  );
-
+  let map = null;
   const markers = {};
 
-  const goldIcon = L.divIcon({
-    className: 'g2s-marker',
-    html: '<div style="width:15px;height:15px;border:2px solid #f0c746;border-radius:50%;background:#111;box-shadow:0 0 12px rgba(240,199,70,.8);"></div>',
-    iconSize: [15, 15],
-    iconAnchor: [7, 7]
-  });
+  /* SELECT CITY */
 
-  Object.keys(cities).forEach(function (city) {
-    const info = cities[city];
-
-    const marker = L.marker(
-      [info.coords[1], info.coords[0]],
-      { icon: goldIcon }
-    ).addTo(map);
-
-    marker.bindPopup(
-      '<strong>' + city + '</strong><br>' +
-      info.region + '<br>' +
-      'Mobile detailing by 2GoSpotless'
-    );
-
-    marker.on('click', function () {
-      selectCity(city, false);
-    });
-
-    markers[city] = marker;
-  });
-
-  // Select city and update the information panel
   function selectCity(city, moveMap = true) {
+
     const info = cities[city];
+
     if (!info) return;
 
-    document.getElementById('selectedCity').textContent = city;
+    citySelect.value = city;
+
+    document.getElementById('selectedRegion').textContent =
+      info.region;
+
+    document.getElementById('selectedCity').textContent =
+      city;
+
     document.getElementById('selectedDescription').textContent =
       info.description;
 
     document.getElementById('selectedQuote').href =
       'requestquote.html?city=' + encodeURIComponent(city);
 
-    document.querySelectorAll('.town-card').forEach(function (card) {
-      card.classList.toggle(
-        'active',
-        card.dataset.city === city
-      );
+    Object.keys(markers).forEach(function (name) {
+
+      const element = markers[name].getElement();
+
+      if (element) {
+
+        const dot = element.querySelector('.g2s-marker-dot');
+
+        if (dot) {
+          dot.classList.toggle('active', name === city);
+        }
+
+      }
+
     });
 
-    if (moveMap) {
+    if (map && moveMap) {
+
+      map.stop();
+
       map.flyTo(
-        [info.coords[1], info.coords[0]],
+        info.coords,
         12,
-        { duration: 1.1 }
+        {
+          duration: 1.1
+        }
       );
 
-      markers[city].openPopup();
+      if (markers[city]) {
+        markers[city].openPopup();
+      }
+
     }
+
   }
 
-  // City card clicks
-  document.querySelectorAll('.town-card').forEach(function (card) {
-    card.addEventListener('click', function () {
-      selectCity(card.dataset.city);
-      document.getElementById('areaSearch').value =
-        card.dataset.city;
+  /* DROPDOWN CHANGE */
 
-      document.getElementById('searchResult').style.display = 'none';
-    });
+  citySelect.addEventListener('change', function () {
+
+    if (this.value) {
+
+      selectCity(this.value);
+
+      document.getElementById('areaSearch').value =
+        this.value;
+
+      document.getElementById('searchResult').style.display =
+        'none';
+
+    } else {
+
+      document.getElementById('selectedRegion').textContent =
+        'Greater Toronto Area';
+
+      document.getElementById('selectedCity').textContent =
+        'We come to you.';
+
+      document.getElementById('selectedDescription').textContent =
+        'Select your city to explore our mobile detailing coverage. We travel directly to your home, driveway or suitable workplace.';
+
+      document.getElementById('selectedQuote').href =
+        'requestquote.html';
+
+      document.getElementById('areaSearch').value = '';
+
+      document.getElementById('searchResult').style.display =
+        'none';
+
+      document.querySelectorAll('.g2s-marker-dot').forEach(function (dot) {
+        dot.classList.remove('active');
+      });
+
+      if (map) {
+
+        map.closePopup();
+
+        map.fitBounds(
+          Object.values(cities).map(function (city) {
+            return city.coords;
+          }),
+          {
+            padding: [35, 35]
+          }
+        );
+
+      }
+
+    }
+
   });
 
-  // Search city and common neighbourhood names
-  function searchArea() {
-    const query = document
-      .getElementById('areaSearch')
-      .value.trim()
-      .toLowerCase();
+  /* INITIALIZE MAP */
 
-    const result = document.getElementById('searchResult');
-    const title = document.getElementById('resultTitle');
-    const description = document.getElementById('resultDescription');
-    const link = document.getElementById('resultLink');
+  function initializeMap() {
+
+    if (typeof L === 'undefined') {
+
+      mapStatus.textContent =
+        'The map could not load. Please check your internet connection. City selection is still available.';
+
+      mapStatus.style.display = 'block';
+
+      return;
+
+    }
+
+    map = L.map('serviceMap', {
+
+      scrollWheelZoom: false,
+      zoomControl: true,
+      minZoom: 5,
+      maxZoom: 19
+
+    }).setView([43.70, -79.42], 9);
+
+    /* PRIMARY MAP PROVIDER */
+
+    let tileLayer = null;
+    let usingBackup = false;
+    let tileErrors = 0;
+    let loadedTiles = 0;
+
+    function loadTiles(backup) {
+
+      if (tileLayer) {
+        map.removeLayer(tileLayer);
+      }
+
+      tileErrors = 0;
+      loadedTiles = 0;
+
+      const tileURL = backup
+        ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+      const attribution = backup
+        ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+      const layer = L.tileLayer(tileURL, {
+
+        attribution: attribution,
+        maxZoom: 19,
+        subdomains: 'abcd',
+        keepBuffer: 3
+
+      });
+
+      tileLayer = layer;
+
+      layer.on('tileload', function () {
+
+        if (tileLayer !== layer) return;
+
+        loadedTiles++;
+
+        mapStatus.style.display = 'none';
+
+      });
+
+      layer.on('tileerror', function () {
+
+        if (tileLayer !== layer) return;
+
+        tileErrors++;
+
+        if (tileErrors >= 3 && loadedTiles === 0) {
+
+          if (!usingBackup) {
+
+            usingBackup = true;
+
+            setTimeout(function () {
+              loadTiles(true);
+            }, 0);
+
+          } else if (backup) {
+
+            mapStatus.style.display = 'block';
+
+          }
+
+        }
+
+      });
+
+      layer.addTo(map);
+
+      setTimeout(function () {
+
+        if (tileLayer !== layer) return;
+
+        if (loadedTiles === 0) {
+
+          if (!usingBackup) {
+
+            usingBackup = true;
+            loadTiles(true);
+
+          } else {
+
+            mapStatus.style.display = 'block';
+
+          }
+
+        }
+
+      }, 10000);
+
+    }
+
+    loadTiles(false);
+
+    /* GTA COVERAGE GUIDE */
+
+    const coverageGuide = [
+
+      [43.20, -79.91],
+      [43.28, -79.82],
+      [43.38, -79.80],
+      [43.47, -79.78],
+      [43.53, -79.74],
+      [43.60, -79.73],
+      [43.68, -79.76],
+      [43.76, -79.79],
+      [43.85, -79.78],
+      [43.94, -79.68],
+      [44.02, -79.51],
+      [44.04, -79.30],
+      [43.99, -79.12],
+      [43.94, -78.90],
+      [43.84, -78.83],
+      [43.73, -78.84],
+      [43.61, -78.91],
+      [43.49, -79.00],
+      [43.38, -79.13],
+      [43.28, -79.34],
+      [43.20, -79.58],
+      [43.20, -79.91]
+
+    ];
+
+    L.polygon(coverageGuide, {
+
+      color: '#d6ae35',
+      weight: 2,
+      opacity: .9,
+      fillColor: '#d6ae35',
+      fillOpacity: .07,
+      dashArray: '7 6'
+
+    }).addTo(map).bindPopup(
+
+      '<strong>2GoSpotless GTA coverage guide</strong><br>Contact us to confirm your exact address.'
+
+    );
+
+    /* GOLD MARKERS */
+
+    const goldIcon = L.divIcon({
+
+      className: 'g2s-marker',
+
+      html: '<div class="g2s-marker-dot"></div>',
+
+      iconSize: [15, 15],
+
+      iconAnchor: [7, 7],
+
+      popupAnchor: [0, -10]
+
+    });
+
+    Object.keys(cities).forEach(function (city) {
+
+      const info = cities[city];
+
+      const marker = L.marker(
+
+        info.coords,
+
+        {
+          icon: goldIcon,
+          title: city,
+          alt: city
+        }
+
+      ).addTo(map);
+
+      marker.bindPopup(
+
+        '<strong>' + city + '</strong><br>' +
+        info.region + '<br>' +
+        'Mobile detailing by 2GoSpotless'
+
+      );
+
+      marker.on('click', function () {
+
+        selectCity(city, false);
+
+        document.getElementById('areaSearch').value = city;
+
+        document.getElementById('searchResult').style.display =
+          'none';
+
+      });
+
+      markers[city] = marker;
+
+    });
+
+    /* FIT ALL CITY MARKERS ON INITIAL LOAD */
+
+    map.fitBounds(
+
+      Object.values(cities).map(function (city) {
+        return city.coords;
+      }),
+
+      {
+        padding: [35, 35]
+      }
+
+    );
+
+    /* FIX MAP SIZE AFTER PAGE LOAD */
+
+    setTimeout(function () {
+
+      map.invalidateSize();
+
+    }, 300);
+
+    window.addEventListener('resize', function () {
+
+      map.invalidateSize();
+
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+
+      const observer = new ResizeObserver(function () {
+
+        map.invalidateSize();
+
+      });
+
+      observer.observe(
+        document.getElementById('serviceMap')
+      );
+
+    }
+
+  }
+
+  /* SEARCH CITY OR NEIGHBOURHOOD */
+
+  function searchArea() {
+
+    const searchInput =
+      document.getElementById('areaSearch');
+
+    const query =
+      searchInput.value.trim().toLowerCase();
+
+    const result =
+      document.getElementById('searchResult');
+
+    const title =
+      document.getElementById('resultTitle');
+
+    const description =
+      document.getElementById('resultDescription');
+
+    const link =
+      document.getElementById('resultLink');
 
     if (!query) {
+
       result.style.display = 'block';
+
       title.textContent = 'Enter a location';
-      description.textContent = 'Please enter a city or neighbourhood to check our listed coverage.';
+
+      description.textContent =
+        'Please enter a city or neighbourhood to check our listed coverage.';
+
       link.style.display = 'none';
+
       return;
+
     }
 
     const aliases = {
+
       "willowdale": "North York",
       "woodbridge": "Vaughan",
       "downtown toronto": "Toronto",
+      "downtown": "Toronto",
+      "midtown": "Toronto",
       "east york": "Toronto",
       "etobicoke": "Etobicoke",
       "north york": "North York",
@@ -1429,24 +1919,33 @@ L.tileLayer(
       "burlington": "Burlington",
       "toronto": "Toronto",
       "vaughan": "Vaughan"
+
     };
 
     let matchedCity = aliases[query];
 
-    if (!matchedCity) {
+    if (!matchedCity && query.length >= 3) {
+
       matchedCity = Object.keys(cities).find(function (city) {
+
         return city.toLowerCase().includes(query) ||
           query.includes(city.toLowerCase());
+
       });
+
     }
 
     result.style.display = 'block';
+
     link.style.display = 'inline-block';
 
     if (matchedCity) {
+
       const info = cities[matchedCity];
 
-      title.textContent = matchedCity + ' is on our listed service-area directory.';
+      title.textContent =
+        matchedCity + ' is one of our listed service locations.';
+
       description.textContent =
         info.description +
         ' Submit your address to confirm availability and receive a personalized quote.';
@@ -1456,14 +1955,21 @@ L.tileLayer(
         encodeURIComponent(matchedCity);
 
       selectCity(matchedCity);
-    } else {
-      title.textContent = 'Let us check your location.';
-      description.textContent =
-        'We could not match that search to a listed city. Send us your full address and we will review whether we can accommodate your location. A postal code alone is not a confirmed coverage result.';
 
-      link.href = 'requestquote.html?location=' +
-        encodeURIComponent(document.getElementById('areaSearch').value);
+    } else {
+
+      title.textContent =
+        'Let us check your location.';
+
+      description.textContent =
+        'We could not match that search to a listed city. Send us your full address and we will review whether we can accommodate your location.';
+
+      link.href =
+        'requestquote.html?location=' +
+        encodeURIComponent(searchInput.value);
+
     }
+
   }
 
   document.getElementById('searchButton')
@@ -1471,17 +1977,29 @@ L.tileLayer(
 
   document.getElementById('areaSearch')
     .addEventListener('keydown', function (event) {
+
       if (event.key === 'Enter') {
         searchArea();
       }
+
     });
 
-  // Resize map correctly after page layout
-  setTimeout(function () {
-    map.invalidateSize();
-  }, 300);
+  /* START MAP */
+
+  try {
+
+    initializeMap();
+
+  } catch (error) {
+
+    console.error('Map initialization error:', error);
+
+    mapStatus.style.display = 'block';
+
+  }
 
 })();
+
 </script>
 
 </body>
