@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -97,52 +98,31 @@ body {
   object-fit: contain;
 }
 
-.back-link {
+ .header-home {
   position: absolute;
-
   left: 24px;
   top: 50%;
-
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-
-  min-height: 38px;
-
-  padding: 0 14px;
-
-  color: rgba(255, 255, 255, 0.84);
-
-  border:
-    1px solid rgba(255, 255, 255, 0.28);
-
-  background: rgba(0, 0, 0, 0.38);
-
+  justify-content: center;
+  background: transparent;
+  color: #d6ae35;
+  border: 1px solid #d6ae35;
+  padding: 13px 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
   text-decoration: none;
-
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-
-  transform: translateY(-50%);
-
-  transition:
-    color 180ms ease,
-    border-color 180ms ease,
-    background 180ms ease;
+  white-space: nowrap;
+  transition: .25s;
 }
-
-.back-link:hover,
-.back-link:focus-visible {
-  color: var(--yellow);
-
-  border-color: var(--yellow);
-
-  background:
-    rgba(255, 212, 0, 0.08);
-
-  outline: none;
+.header-home:hover,
+.header-home:focus-visible {
+  background: #d6ae35;
+  color: #080808;
 }
-
 
 /* =========================================================
    MAIN
@@ -840,17 +820,11 @@ h1 {
     max-width: 145px;
   }
 
-  .back-link {
+  .header-home {
     left: 10px;
-
-    min-height: 32px;
-
-    padding:
-      0 8px;
-
-    font-size: 0.57rem;
-
-    letter-spacing: 0.08em;
+    padding: 10px 8px;
+    font-size: 9px;
+    letter-spacing: .4px;
   }
 
   main {
@@ -1061,11 +1035,11 @@ h1 {
 <header class="site-header">
 
   <a
-    class="back-link"
+    class="header-home"
     href="index.html"
     aria-label="Back to main page"
   >
-    ← BACK TO MAIN PAGE
+    Home
   </a>
 
   <a
@@ -1100,11 +1074,11 @@ h1 {
     </p>
 
     <h1 id="garage-title">
-      PACKAGE GUIDE
+      HIGHLIGHTED VISUALS
     </h1>
 
     <p class="subtitle">
-      GUIDE THROUGH WHAT PACKAGES INCLUDE
+      SEE WHAT YOUR PACKAGE GETS SHAMPOO'D
     </p>
 
   </section>
