@@ -167,16 +167,23 @@ h1 {
   border-color: #d6ae35;
 }
 
-/* NORMAL CITY MARKERS */
+/* NORMAL CITY MARKERS - HOLLOW GOLD CIRCLES */
 .marker {
-  width: 12px;
-  height: 12px;
-  background: white;
-  border: 2px solid #222;
+  width: 17px;
+  height: 17px;
+  background: transparent;
+  border: 2px solid #f0c746;
   border-radius: 50%;
   cursor: pointer;
   position: relative;
+  box-shadow: 0 0 10px rgba(240,199,70,.65);
   transition: all .3s ease;
+}
+
+/* HOVER EFFECT */
+.marker:hover {
+  transform: scale(1.4);
+  box-shadow: 0 0 18px rgba(240,199,70,1);
 }
 
 /* SELECTED LOCATION PIN */
