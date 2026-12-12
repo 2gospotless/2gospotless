@@ -168,20 +168,41 @@ h1 {
 }
 
 .marker {
-  width: 17px;
-  height: 17px;
+  width: 22px;
+  height: 22px;
+  position: relative;
+  cursor: pointer;
   background: #d6ae35;
   border: 3px solid white;
   border-radius: 50%;
-  box-shadow: 0 0 16px rgba(214,174,53,.8);
-  cursor: pointer;
-  transition: .2s;
+  box-shadow: 0 0 18px rgba(214,174,53,.9);
+  z-index: 2;
 }
 
-.marker:hover {
-  transform: scale(1.5);
+.marker::before,
+.marker::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2px solid #e6bd46;
+  border-radius: 50%;
+  animation: radarPulse 2s ease-out infinite;
 }
 
+.marker::after {
+  animation-delay: 1s;
+}
+
+@keyframes radarPulse {
+  0% {
+    transform: scale(.7);
+    opacity: .9;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
 footer {
   padding: 35px 20px;
   text-align: center;
