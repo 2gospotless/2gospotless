@@ -10,7 +10,6 @@
 <meta name="description" content="2GoSpotless provides premium mobile auto detailing across Toronto, Peel, York, Durham and Halton. Find your area and request a free quote.">
 
 <link rel="icon" href="./assets/logo.png">
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
@@ -89,6 +88,45 @@ button, select {
   text-transform: uppercase;
 }
 
+/* HEADER BUTTONS */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--gold);
+  padding: 13px 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: 1px solid var(--gold);
+  white-space: nowrap;
+  transition: .25s;
+}
+
+.header-home:hover,
+.header-home:focus-visible {
+  background: var(--gold);
+  color: #080808;
+}
+
+.header-home svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
 .header-quote,
 .button-gold {
   display: inline-flex;
@@ -103,6 +141,10 @@ button, select {
   text-transform: uppercase;
   border: 1px solid var(--gold);
   transition: .25s;
+}
+
+.header-quote {
+  white-space: nowrap;
 }
 
 .header-quote:hover,
@@ -557,6 +599,60 @@ button, select {
   color: #aaa;
 }
 
+/* NEW CITY POPUP */
+
+.city-popup {
+  min-width: 170px;
+  padding: 3px 0;
+}
+
+.city-popup-name {
+  display: block;
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.city-popup-region {
+  display: block;
+  color: #ddd;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.city-popup-description {
+  display: block;
+  color: #aaa;
+  font-size: 10px;
+}
+
+#serviceMap .popup-quote-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  background: var(--gold);
+  color: #080808;
+  border: 1px solid var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  transition: .25s;
+}
+
+#serviceMap .popup-quote-button:hover,
+#serviceMap .popup-quote-button:focus-visible {
+  background: transparent;
+  color: var(--gold-light);
+}
+
 .leaflet-bar {
   border: 1px solid #444 !important;
   box-shadow: none !important;
@@ -722,6 +818,16 @@ button, select {
   text-align: right;
 }
 
+/* TABLET */
+
+@media(max-width: 900px) {
+
+  .header-label {
+    display: none;
+  }
+
+}
+
 /* MOBILE */
 
 @media(max-width: 800px) {
@@ -753,19 +859,38 @@ button, select {
 
   .header-inner {
     min-height: 72px;
+    gap: 8px;
   }
 
   .brand img {
-    width: 125px;
+    width: 110px;
+    height: 52px;
   }
 
   .header-label {
     display: none;
   }
 
-  .header-quote {
-    padding: 11px 13px;
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-home {
+    padding: 11px 10px;
     font-size: 9px;
+    letter-spacing: .6px;
+    gap: 5px;
+  }
+
+  .header-home svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .header-quote {
+    padding: 11px 10px;
+    font-size: 9px;
+    letter-spacing: .6px;
   }
 
   .hero {
@@ -837,6 +962,30 @@ button, select {
 
 }
 
+/* VERY SMALL PHONES */
+
+@media(max-width: 360px) {
+
+  .brand img {
+    width: 90px;
+  }
+
+  .header-home {
+    padding: 10px 8px;
+    letter-spacing: .3px;
+  }
+
+  .header-home svg {
+    display: none;
+  }
+
+  .header-quote {
+    padding: 10px 8px;
+    letter-spacing: .3px;
+  }
+
+}
+
 </style>
 </head>
 
@@ -855,9 +1004,35 @@ button, select {
       Greater Toronto Area / Mobile detailing
     </div>
 
-    <a class="header-quote" href="requestquote.html">
-      Get a free quote
-    </a>
+    <!-- HOME AND QUOTE BUTTONS -->
+
+    <div class="header-actions">
+
+      <a class="header-home" href="index.html">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 10L12 3L21 10"></path>
+          <path d="M5 9V21H19V9"></path>
+          <path d="M9 21V14H15V21"></path>
+        </svg>
+
+        Home
+
+      </a>
+
+      <a class="header-quote" href="requestquote.html">
+        Get a free quote
+      </a>
+
+    </div>
 
   </div>
 </header>
@@ -886,6 +1061,7 @@ button, select {
     </p>
 
     <div class="hero-actions">
+
       <a class="button-gold" href="#area-finder">
         Find my area
       </a>
@@ -893,6 +1069,7 @@ button, select {
       <a class="button-outline" href="requestquote.html">
         Request a quote
       </a>
+
     </div>
 
   </div>
@@ -944,6 +1121,7 @@ button, select {
   <div class="container">
 
     <div class="section-heading">
+
       <div>
         <p class="eyebrow">Check your location</p>
         <h2>Do we come to you?</h2>
@@ -953,6 +1131,7 @@ button, select {
         Search your city or neighbourhood to explore our
         listed service locations.
       </p>
+
     </div>
 
     <div class="finder-card">
@@ -982,12 +1161,15 @@ button, select {
       </div>
 
       <div class="search-result" id="searchResult" aria-live="polite">
+
         <strong id="resultTitle"></strong>
+
         <p id="resultDescription"></p>
 
         <a id="resultLink" href="requestquote.html">
           REQUEST A QUOTE →
         </a>
+
       </div>
 
     </div>
@@ -1118,14 +1300,17 @@ button, select {
         <div class="area-note">
 
           <p>
+
             <strong style="color:white">
               Mobile detailing
             </strong>
+
             <br>
 
             Service is performed at your location.
             A suitable water connection and electrical
             outlet are required.
+
           </p>
 
         </div>
@@ -1167,43 +1352,55 @@ button, select {
     <div class="process-grid">
 
       <div class="process-card">
+
         <span class="process-number">01</span>
+
         <h3>Choose your area</h3>
 
         <p>
           Find your city and send us your vehicle details
           through our quote request form.
         </p>
+
       </div>
 
       <div class="process-card">
+
         <span class="process-number">02</span>
+
         <h3>Get your quote</h3>
 
         <p>
           We review your vehicle and requested service
           before getting back to you.
         </p>
+
       </div>
 
       <div class="process-card">
+
         <span class="process-number">03</span>
+
         <h3>We come to you</h3>
 
         <p>
           We arrive at your home or chosen location
           with our detailing equipment.
         </p>
+
       </div>
 
       <div class="process-card">
+
         <span class="process-number">04</span>
+
         <h3>Enjoy spotless</h3>
 
         <p>
           Your vehicle receives professional detailing
           without you needing to travel to a shop.
         </p>
+
       </div>
 
     </div>
@@ -1793,11 +1990,49 @@ button, select {
 
       ).addTo(map);
 
+      /* CITY POPUP WITH REQUEST A QUOTE BUTTON */
+
+      const quoteURL =
+        'requestquote.html?city=' + encodeURIComponent(city);
+
+      const popupContent =
+
+        '<div class="city-popup">' +
+
+          '<strong class="city-popup-name">' +
+            city +
+          '</strong>' +
+
+          '<span class="city-popup-region">' +
+            info.region +
+          '</span>' +
+
+          '<span class="city-popup-description">' +
+            'Mobile detailing by 2GoSpotless' +
+          '</span>' +
+
+          '<a class="popup-quote-button" href="' +
+            quoteURL +
+          '">' +
+
+            'REQUEST A QUOTE →' +
+
+          '</a>' +
+
+        '</div>';
+
       marker.bindPopup(
 
-        '<strong>' + city + '</strong><br>' +
-        info.region + '<br>' +
-        'Mobile detailing by 2GoSpotless'
+        popupContent,
+
+        {
+          minWidth: 180,
+          maxWidth: 240,
+          autoPan: true,
+          autoPanPaddingTopLeft: [15, 45],
+          autoPanPaddingBottomRight: [15, 20],
+          closeButton: true
+        }
 
       );
 
@@ -2004,3 +2239,4 @@ button, select {
 
 </body>
 </html>
+
