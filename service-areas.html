@@ -1273,15 +1273,13 @@ const map = L.map('serviceMap', {
 }).setView([43.70, -79.42], 9);
 
   // Dark map tiles
-  L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }
-  ).addTo(map);
-
+ L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }
+).addTo(map);
   // GTA coverage guide - illustrative outer boundary,
   // not a surveyed municipal boundary.
   const coverageGuide = [
