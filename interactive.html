@@ -1033,6 +1033,19 @@ h1 {
   }
 }
 
+
+/* Clickable package description */
+.description-hotspot { position:absolute; z-index:5; border:1px solid #ffd400; background:rgba(255,212,0,.045); box-shadow:0 0 12px rgba(255,212,0,.35); cursor:pointer; padding:0; }
+.description-hotspot:hover,.description-hotspot:focus-visible { background:rgba(255,212,0,.13); outline:2px solid #ffd400; }
+.description-hotspot span { position:absolute; right:0; bottom:0; background:#ffd400; color:#111; font:700 10px Arial,sans-serif; padding:4px 6px; white-space:nowrap; transform:translateY(100%); }
+#description-dialog { position:fixed; inset:0; margin:auto; width:min(580px,92vw); max-height:85vh; overflow:auto; padding:24px; background:#151515; color:#fff; border:1px solid #ffd400; border-radius:8px; box-shadow:0 20px 70px #000; }
+#description-dialog::backdrop { background:rgba(0,0,0,.78); }
+.description-dialog-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+#description-dialog h2 { font-size:19px; color:#ffd400; }
+#description-dialog p { font-size:16px; line-height:1.7; }
+#description-close { background:transparent; color:#ffd400; border:1px solid #ffd400; padding:8px 12px; cursor:pointer; font-size:20px; }
+.description-hotspot[hidden] { display:none !important; }
+
 </style>
 
 </head>
@@ -1117,6 +1130,8 @@ h1 {
         src="assets/bronze.jpg"
         alt="In and Out Bronze detailing package"
       >
+
+      <button type="button" id="description-hotspot" class="description-hotspot" aria-label="Read package description" hidden><span>READ DETAILS</span></button>
 
       <span class="image-label">
         Vehicle detailing selection
@@ -1684,6 +1699,56 @@ document.addEventListener(
 </script>
 
 
+
+<dialog id="description-dialog" aria-labelledby="description-title">
+  <div class="description-dialog-header">
+    <h2 id="description-title">Package details</h2>
+    <button id="description-close" type="button" aria-label="Close description">&times;</button>
+  </div>
+  <p id="description-text"></p>
+</dialog>
+<script>
+(function () {
+  const image = document.getElementById('package-image');
+  const panel = image.parentElement;
+  const hotspot = document.getElementById('description-hotspot');
+  const dialog = document.getElementById('description-dialog');
+  const text = document.getElementById('description-text');
+  const descriptions = {
+    "01": "The Bronze Package provides a complete interior and exterior refresh for vehicles needing a quality maintenance clean. We focus on removing everyday dirt and buildup with detailed vacuuming, crevice cleaning, surface wipe-downs, clean floor mats, interior windows, door jambs, and a careful hand wash exterior finish. Deep stain and salt removal are not included.",
+    "02": "Our Silver Package takes your maintenance detail to the next level by including everything in the Bronze Package plus focused stain and salt removal in up to two areas of your vehicle. We target high-traffic areas such as seats, carpets, and floor sections to help restore a cleaner, fresher interior appearance.",
+    "03": "Experience our highest level of detailing with the Presidential Touch+ Package. This complete interior and exterior restoration includes everything from the Gold Package, plus a detailed engine bay cleaning and premium exterior wax application. Designed to refresh, protect, and elevate your vehicle’s appearance from the inside out."
+};
+  function positionHotspot() {
+    const option = document.querySelector('.menu-option.is-active');
+    if (!option || !descriptions[option.dataset.number] || image.classList.contains('is-changing')) { hotspot.hidden = true; return; }
+    if (!image.naturalWidth || !image.naturalHeight) { hotspot.hidden = true; return; }
+    const r = image.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    const scale = Math.min(r.width/image.naturalWidth,r.height/image.naturalHeight);
+    const w = image.naturalWidth*scale, h = image.naturalHeight*scale;
+    // Normalized coordinates from the supplied Silver screenshot.
+    hotspot.style.left = (r.left-p.left-panel.clientLeft+(r.width-w)/2+w*.58)+'px';
+    hotspot.style.top = (r.top-p.top-panel.clientTop+(r.height-h)/2+h*.45)+'px';
+    hotspot.style.width = w*.36+'px';
+    hotspot.style.height = h*.20+'px';
+    hotspot.hidden = false;
+  }
+  image.addEventListener('load',positionHotspot);
+  window.addEventListener('resize',positionHotspot);
+  if (window.ResizeObserver) new ResizeObserver(positionHotspot).observe(panel);
+  new MutationObserver(positionHotspot).observe(image,{attributes:true,attributeFilter:['class']});
+  hotspot.addEventListener('click',function(){
+    const option = document.querySelector('.menu-option.is-active');
+    document.getElementById('description-title').textContent = option.dataset.package;
+    if (!descriptions[option.dataset.number]) return;
+    text.textContent = descriptions[option.dataset.number];
+    dialog.showModal();
+  });
+  document.getElementById('description-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog) {const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();}});
+  positionHotspot();
+})();
+</script>
+
 </body>
 </html>
-
