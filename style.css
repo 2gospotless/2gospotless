@@ -2211,3 +2211,8 @@ button,
   }
 }
 
+/* DARK MAP EFFECT */
+.dark-map-tiles {
+  filter: brightness(0.55) invert(1) contrast(0.85) hue-rotate(180deg) saturate(0.65);
+}
+</style>
