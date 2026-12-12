@@ -1273,11 +1273,12 @@ const map = L.map('serviceMap', {
 }).setView([43.70, -79.42], 9);
 
   // Dark map tiles
- L.tileLayer(
+L.tileLayer(
   'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
   {
     attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
+    maxZoom: 19,
+    className: 'dark-map-tiles'
   }
 ).addTo(map);
   // GTA coverage guide - illustrative outer boundary,
