@@ -1267,9 +1267,10 @@ button {
     }
   };
 
-  const map = L.map('serviceMap', {
-    scrollWheelZoom: false
-  }).setView([43.70, -79.42], 9);
+const map = L.map('serviceMap', {
+  scrollWheelZoom: false,
+  zoomControl: true
+}).setView([43.70, -79.42], 9);
 
   // Dark map tiles
   L.tileLayer(
