@@ -167,29 +167,42 @@ h1 {
   border-color: #d6ae35;
 }
 
+/* NORMAL CITY MARKERS */
 .marker {
-  width: 22px;
-  height: 22px;
-  position: relative;
-  cursor: pointer;
-  background: #d6ae35;
-  border: 3px solid white;
+  width: 12px;
+  height: 12px;
+  background: white;
+  border: 2px solid #222;
   border-radius: 50%;
-  box-shadow: 0 0 18px rgba(214,174,53,.9);
-  z-index: 2;
+  cursor: pointer;
+  position: relative;
+  transition: all .3s ease;
 }
 
-.marker::before,
-.marker::after {
+/* SELECTED LOCATION PIN */
+.marker.active {
+  width: 24px;
+  height: 24px;
+  background: #d6ae35;
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg) translate(4px, -4px);
+  box-shadow: 0 0 18px rgba(214,174,53,.9);
+  z-index: 10;
+}
+
+/* RADAR RINGS */
+.marker.active::before,
+.marker.active::after {
   content: "";
   position: absolute;
-  inset: -7px;
+  inset: -5px;
   border: 2px solid #e6bd46;
   border-radius: 50%;
   animation: radarPulse 2s ease-out infinite;
 }
 
-.marker::after {
+.marker.active::after {
   animation-delay: 1s;
 }
 
@@ -203,6 +216,7 @@ h1 {
     opacity: 0;
   }
 }
+
 footer {
   padding: 35px 20px;
   text-align: center;
@@ -237,6 +251,7 @@ footer {
   .map-controls {
     bottom: 15px;
     right: 12px;
+    flex-wrap: wrap;
   }
 }
 </style>
@@ -263,7 +278,9 @@ footer {
 
   <div class="map-panel">
     <small>EXPLORE OUR COVERAGE</small>
+
     <h2 id="cityName">Greater Toronto Area</h2>
+
     <p id="cityDescription">
       Select a location on the map to explore our mobile detailing service areas.
     </p>
@@ -291,8 +308,11 @@ footer {
 </footer>
 
 <script>
+
+// MAPBOX ACCESS TOKEN
 mapboxgl.accessToken = 'pk.eyJ1IjoiZGlub3NvYXJlcyIsImEiOiJjbXhrb2ExMXcwYzRxMnhvanZsMzB4eWZlIn0.VHOPqDKjAMIDZczBzHhg1A';
 
+// SERVICE AREAS
 const cities = [
   {name:"Toronto", coords:[-79.3832,43.6532]},
   {name:"North York", coords:[-79.4163,43.7615]},
@@ -306,10 +326,10 @@ const cities = [
   {name:"Pickering", coords:[-79.0850,43.8384]},
   {name:"Ajax", coords:[-79.0204,43.8509]},
   {name:"Whitby", coords:[-78.9428,43.8975]},
-  {name:"Oakville", coords:[-79.6877,43.4675]},
-  {name:"Burlington", coords:[-79.7990,43.3255]}
+  {name:"Oakville", coords:[-79.6877,43.4675]}
 ];
 
+// CREATE MAP
 const map = new mapboxgl.Map({
   container: 'map',
   style: 'mapbox://styles/mapbox/satellite-streets-v12',
@@ -322,22 +342,42 @@ const map = new mapboxgl.Map({
 
 let selectedCity = null;
 let is3D = true;
+let activeMarker = null;
 
 const quoteButton = document.getElementById('quoteButton');
+const markerElements = {};
 
-function selectCity(city) {
+// SELECT A CITY
+function selectCity(city, markerElement) {
+
+  // Remove previous active pin
+  if (activeMarker) {
+    activeMarker.classList.remove('active');
+  }
+
+  // Activate newly selected location
+  if (markerElement) {
+    markerElement.classList.add('active');
+    activeMarker = markerElement;
+  }
+
   selectedCity = city;
 
+  // Update city information
   document.getElementById('cityName').textContent = city.name;
+
   document.getElementById('cityDescription').textContent =
     'Interested in mobile detailing in ' + city.name +
     '? Request a personalized quote and let us come to you.';
 
+  // Pass selected city to quote page
   quoteButton.href =
     'requestquote.html?city=' + encodeURIComponent(city.name);
 
+  // Update dropdown
   document.getElementById('citySearch').value = city.name;
 
+  // Fly to selected city
   map.flyTo({
     center: city.coords,
     zoom: 12,
@@ -346,9 +386,10 @@ function selectCity(city) {
   });
 }
 
+// MAP LOAD
 map.on('load', () => {
 
-  // 3D terrain
+  // 3D TERRAIN
   map.addSource('terrain-source', {
     type: 'raster-dem',
     url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
@@ -361,7 +402,7 @@ map.on('load', () => {
     exaggeration: 1.15
   });
 
-  // 3D buildings
+  // 3D BUILDINGS
   if (!map.getLayer('3d-buildings')) {
     map.addLayer({
       id: '3d-buildings',
@@ -388,52 +429,77 @@ map.on('load', () => {
     });
   }
 
-  // City markers
+  // CREATE CITY MARKERS
   cities.forEach(city => {
+
     const el = document.createElement('div');
+
     el.className = 'marker';
     el.title = city.name;
 
-    el.addEventListener('click', () => selectCity(city));
+    // Save marker so dropdown can activate it
+    markerElements[city.name] = el;
+
+    // Click marker to select city
+    el.addEventListener('click', () => selectCity(city, el));
 
     new mapboxgl.Marker(el)
       .setLngLat(city.coords)
       .addTo(map);
 
+    // Add city to dropdown
     const option = document.createElement('option');
+
     option.value = city.name;
     option.textContent = city.name;
+
     document.getElementById('citySearch').appendChild(option);
+
   });
 
 });
 
+// DROPDOWN CITY SELECTION
 document.getElementById('citySearch').addEventListener('change', e => {
+
   const city = cities.find(c => c.name === e.target.value);
-  if (city) selectCity(city);
+
+  if (city) {
+    selectCity(city, markerElements[city.name]);
+  }
+
 });
 
+// ZOOM CONTROLS
 document.getElementById('zoomIn').onclick = () => map.zoomIn();
 document.getElementById('zoomOut').onclick = () => map.zoomOut();
 
+// 3D / 2D TOGGLE
 document.getElementById('toggle3d').onclick = () => {
+
   is3D = !is3D;
+
   map.easeTo({
     pitch: is3D ? 62 : 0,
     bearing: is3D ? -15 : 0
   });
+
 };
 
+// FULLSCREEN
 document.getElementById('fullscreen').onclick = () => {
+
   const wrapper = document.querySelector('.map-wrapper');
+
   if (!document.fullscreenElement) {
     wrapper.requestFullscreen();
   } else {
     document.exitFullscreen();
   }
+
 };
+
 </script>
 
 </body>
 </html>
-
