@@ -8,6 +8,7 @@
 
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
 
 <style>
 * { box-sizing: border-box; }
@@ -333,7 +334,8 @@ const cities = [
   {name:"Pickering", coords:[-79.0850,43.8384]},
   {name:"Ajax", coords:[-79.0204,43.8509]},
   {name:"Whitby", coords:[-78.9428,43.8975]},
-  {name:"Oakville", coords:[-79.6877,43.4675]}
+  {name:"Oakville", coords:[-79.6877,43.4675]},
+  {name:"Burlington", coords:[-79.7990,43.3255]}
 ];
 
 // CREATE MAP
@@ -357,12 +359,10 @@ const markerElements = {};
 // SELECT A CITY
 function selectCity(city, markerElement) {
 
-  // Remove previous active pin
   if (activeMarker) {
     activeMarker.classList.remove('active');
   }
 
-  // Activate newly selected location
   if (markerElement) {
     markerElement.classList.add('active');
     activeMarker = markerElement;
@@ -370,21 +370,17 @@ function selectCity(city, markerElement) {
 
   selectedCity = city;
 
-  // Update city information
   document.getElementById('cityName').textContent = city.name;
 
   document.getElementById('cityDescription').textContent =
     'Interested in mobile detailing in ' + city.name +
     '? Request a personalized quote and let us come to you.';
 
-  // Pass selected city to quote page
   quoteButton.href =
     'requestquote.html?city=' + encodeURIComponent(city.name);
 
-  // Update dropdown
   document.getElementById('citySearch').value = city.name;
 
-  // Fly to selected city
   map.flyTo({
     center: city.coords,
     zoom: 12,
@@ -393,8 +389,97 @@ function selectCity(city, markerElement) {
   });
 }
 
+// ADD THE GTA COVERAGE BOUNDARY
+async function addGTABoundary() {
+
+  try {
+
+    const boundaryURL =
+      'https://services3.arcgis.com/RQBDTPtsbT0jebs7/ArcGIS/rest/services/Municipal_Boundary_Lower_and_Single_Tier_AGOL/FeatureServer/0/query';
+
+    const params = new URLSearchParams({
+      where: "UPPER_TIER_MUNICIPALITY LIKE '%Durham%' OR UPPER_TIER_MUNICIPALITY LIKE '%Halton%' OR UPPER_TIER_MUNICIPALITY LIKE '%Peel%' OR UPPER_TIER_MUNICIPALITY LIKE '%York%' OR OFFICIAL_MUNICIPAL_NAME LIKE '%Toronto%'",
+      outFields: "OFFICIAL_MUNICIPAL_NAME,UPPER_TIER_MUNICIPALITY",
+      returnGeometry: "true",
+      outSR: "4326",
+      f: "geojson"
+    });
+
+    const response = await fetch(boundaryURL + '?' + params.toString());
+
+    if (!response.ok) {
+      throw new Error('Unable to retrieve GTA boundary data.');
+    }
+
+    const data = await response.json();
+
+    if (!data.features || data.features.length === 0) {
+      throw new Error('No GTA boundary features were returned.');
+    }
+
+    // MERGE MUNICIPALITIES INTO ONE OUTER GTA SHAPE
+    const gtaBoundary = turf.union(
+      turf.featureCollection(data.features)
+    );
+
+    if (!gtaBoundary) {
+      throw new Error('Unable to combine GTA boundary polygons.');
+    }
+
+    // ADD BOUNDARY SOURCE
+    map.addSource('gta-coverage', {
+      type: 'geojson',
+      data: gtaBoundary
+    });
+
+    // TRANSPARENT GOLD AREA
+    map.addLayer({
+      id: 'gta-fill',
+      type: 'fill',
+      source: 'gta-coverage',
+      paint: {
+        'fill-color': '#d6ae35',
+        'fill-opacity': 0.16
+      }
+    });
+
+    // SOFT GOLD OUTER GLOW
+    map.addLayer({
+      id: 'gta-outline-glow',
+      type: 'line',
+      source: 'gta-coverage',
+      paint: {
+        'line-color': '#e6bd46',
+        'line-width': 9,
+        'line-opacity': 0.35,
+        'line-blur': 5
+      }
+    });
+
+    // SHARP GOLD OUTER BORDER
+    map.addLayer({
+      id: 'gta-outline',
+      type: 'line',
+      source: 'gta-coverage',
+      paint: {
+        'line-color': '#f0c746',
+        'line-width': 2.5,
+        'line-opacity': 0.95
+      }
+    });
+
+    console.log('GTA coverage boundary loaded.');
+
+  } catch (error) {
+
+    console.error('GTA boundary error:', error);
+
+  }
+
+}
+
 // MAP LOAD
-map.on('load', () => {
+map.on('load', async () => {
 
   // 3D TERRAIN
   map.addSource('terrain-source', {
@@ -436,6 +521,9 @@ map.on('load', () => {
     });
   }
 
+  // LOAD GTA COVERAGE
+  await addGTABoundary();
+
   // CREATE CITY MARKERS
   cities.forEach(city => {
 
@@ -444,17 +532,24 @@ map.on('load', () => {
     el.className = 'marker';
     el.title = city.name;
 
-    // Save marker so dropdown can activate it
     markerElements[city.name] = el;
 
-    // Click marker to select city
-    el.addEventListener('click', () => selectCity(city, el));
+    el.addEventListener('click', () => {
+      selectCity(city, el);
+    });
 
-    new mapboxgl.Marker(el)
-      .setLngLat(city.coords)
-      .addTo(map);
+    // TERRAIN-AWARE MARKER
+    new mapboxgl.Marker({
+      element: el,
+      anchor: 'center',
+      pitchAlignment: 'map',
+      rotationAlignment: 'map',
+      altitude: 0
+    })
+    .setLngLat(city.coords)
+    .addTo(map);
 
-    // Add city to dropdown
+    // ADD CITY TO DROPDOWN
     const option = document.createElement('option');
 
     option.value = city.name;
@@ -510,3 +605,4 @@ document.getElementById('fullscreen').onclick = () => {
 
 </body>
 </html>
+
