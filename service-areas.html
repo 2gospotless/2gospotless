@@ -1,1 +1,418 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Areas | 2GoSpotless</title>
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  height: 82px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10,10,10,.97);
+  border-bottom: 1px solid #252525;
+  position: relative;
+  z-index: 5;
+}
+
+.logo {
+  width: 155px;
+  height: auto;
+  object-fit: contain;
+}
+
+header a {
+  color: #d6ae35;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.hero {
+  text-align: center;
+  padding: 45px 20px 30px;
+}
+
+.eyebrow {
+  color: #d6ae35;
+  letter-spacing: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 55px);
+  margin: 15px 0 10px;
+  letter-spacing: 2px;
+}
+
+.hero p {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.map-wrapper {
+  width: 90%;
+  max-width: 1450px;
+  margin: 0 auto 60px;
+  border: 1px solid #333;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 20px 70px rgba(0,0,0,.5);
+}
+
+#map {
+  width: 100%;
+  height: 650px;
+  background: #171717;
+}
+
+.map-panel {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  width: 285px;
+  background: rgba(12,12,12,.94);
+  backdrop-filter: blur(15px);
+  border: 1px solid #444;
+  border-radius: 9px;
+  padding: 22px;
+  z-index: 2;
+}
+
+.map-panel small {
+  color: #d6ae35;
+  letter-spacing: 2px;
+  font-size: 10px;
+}
+
+.map-panel h2 {
+  font-size: 23px;
+  margin: 12px 0;
+}
+
+.map-panel p {
+  font-size: 13px;
+  color: #aaa;
+  line-height: 1.6;
+}
+
+.search {
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  background: #1d1d1d;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 5px;
+}
+
+.quote-btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: #d6ae35;
+  color: #080808;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 17px;
+}
+
+.quote-btn:hover {
+  background: #f0cc60;
+}
+
+.map-controls {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.map-controls button {
+  background: #111;
+  border: 1px solid #555;
+  color: white;
+  padding: 12px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.map-controls button:hover {
+  border-color: #d6ae35;
+}
+
+.marker {
+  width: 17px;
+  height: 17px;
+  background: #d6ae35;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(214,174,53,.8);
+  cursor: pointer;
+  transition: .2s;
+}
+
+.marker:hover {
+  transform: scale(1.5);
+}
+
+footer {
+  padding: 35px 20px;
+  text-align: center;
+  border-top: 1px solid #252525;
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(max-width:700px) {
+  header { padding: 0 20px; }
+  .logo { width: 125px; }
+
+  .map-wrapper {
+    width: 100%;
+    border-radius: 0;
+    margin-bottom: 30px;
+  }
+
+  #map { height: 650px; }
+
+  .map-panel {
+    top: 12px;
+    left: 12px;
+    width: 220px;
+    padding: 15px;
+  }
+
+  .map-panel h2 { font-size: 19px; }
+  .map-panel p { font-size: 12px; }
+
+  .map-controls {
+    bottom: 15px;
+    right: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">
+    <img src="assets/logo.png" class="logo" alt="2GoSpotless">
+  </a>
+  <a href="index.html">BACK TO HOME ←</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">2GOSPOTLESS MOBILE DETAILING</div>
+  <h1>WHERE WE SERVE</h1>
+  <p>Explore our mobile detailing coverage throughout the Greater Toronto Area.</p>
+</section>
+
+<div class="map-wrapper">
+
+  <div id="map"></div>
+
+  <div class="map-panel">
+    <small>EXPLORE OUR COVERAGE</small>
+    <h2 id="cityName">Greater Toronto Area</h2>
+    <p id="cityDescription">
+      Select a location on the map to explore our mobile detailing service areas.
+    </p>
+
+    <select class="search" id="citySearch">
+      <option value="">Search for a city...</option>
+    </select>
+
+    <a href="requestquote.html" class="quote-btn" id="quoteButton">
+      REQUEST A QUOTE →
+    </a>
+  </div>
+
+  <div class="map-controls">
+    <button id="zoomIn">+</button>
+    <button id="zoomOut">−</button>
+    <button id="toggle3d">3D / 2D</button>
+    <button id="fullscreen">⛶</button>
+  </div>
+
+</div>
+
+<footer>
+  2GOSPOTLESS · PREMIUM MOBILE AUTO DETAILING · GTA
+</footer>
+
+<script>
+mapboxgl.accessToken = 'pk.eyJ1IjoiZGlub3NvYXJlcyIsImEiOiJjbXhrb2ExMXcwYzRxMnhvanZsMzB4eWZlIn0.VHOPqDKjAMIDZczBzHhg1A';
+
+const cities = [
+  {name:"Toronto", coords:[-79.3832,43.6532]},
+  {name:"North York", coords:[-79.4163,43.7615]},
+  {name:"Scarborough", coords:[-79.2578,43.7731]},
+  {name:"Etobicoke", coords:[-79.5671,43.6205]},
+  {name:"Mississauga", coords:[-79.6441,43.5890]},
+  {name:"Brampton", coords:[-79.7624,43.7315]},
+  {name:"Vaughan", coords:[-79.5080,43.8372]},
+  {name:"Markham", coords:[-79.3370,43.8561]},
+  {name:"Richmond Hill", coords:[-79.4370,43.8828]},
+  {name:"Pickering", coords:[-79.0850,43.8384]},
+  {name:"Ajax", coords:[-79.0204,43.8509]},
+  {name:"Whitby", coords:[-78.9428,43.8975]},
+  {name:"Oakville", coords:[-79.6877,43.4675]},
+  {name:"Burlington", coords:[-79.7990,43.3255]}
+];
+
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/satellite-streets-v12',
+  center: [-79.43,43.72],
+  zoom: 9.3,
+  pitch: 62,
+  bearing: -15,
+  antialias: true
+});
+
+let selectedCity = null;
+let is3D = true;
+
+const quoteButton = document.getElementById('quoteButton');
+
+function selectCity(city) {
+  selectedCity = city;
+
+  document.getElementById('cityName').textContent = city.name;
+  document.getElementById('cityDescription').textContent =
+    'Interested in mobile detailing in ' + city.name +
+    '? Request a personalized quote and let us come to you.';
+
+  quoteButton.href =
+    'requestquote.html?city=' + encodeURIComponent(city.name);
+
+  document.getElementById('citySearch').value = city.name;
+
+  map.flyTo({
+    center: city.coords,
+    zoom: 12,
+    pitch: is3D ? 62 : 0,
+    speed: 0.8
+  });
+}
+
+map.on('load', () => {
+
+  // 3D terrain
+  map.addSource('terrain-source', {
+    type: 'raster-dem',
+    url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+    tileSize: 512,
+    maxzoom: 14
+  });
+
+  map.setTerrain({
+    source: 'terrain-source',
+    exaggeration: 1.15
+  });
+
+  // 3D buildings
+  if (!map.getLayer('3d-buildings')) {
+    map.addLayer({
+      id: '3d-buildings',
+      source: 'composite',
+      'source-layer': 'building',
+      filter: ['==', ['get', 'extrude'], 'true'],
+      type: 'fill-extrusion',
+      minzoom: 13,
+      paint: {
+        'fill-extrusion-color': '#777777',
+        'fill-extrusion-height': [
+          'interpolate', ['linear'], ['zoom'],
+          13, 0,
+          15, ['get', 'height']
+        ],
+        'fill-extrusion-base': [
+          'case',
+          ['has', 'min_height'],
+          ['get', 'min_height'],
+          0
+        ],
+        'fill-extrusion-opacity': 0.8
+      }
+    });
+  }
+
+  // City markers
+  cities.forEach(city => {
+    const el = document.createElement('div');
+    el.className = 'marker';
+    el.title = city.name;
+
+    el.addEventListener('click', () => selectCity(city));
+
+    new mapboxgl.Marker(el)
+      .setLngLat(city.coords)
+      .addTo(map);
+
+    const option = document.createElement('option');
+    option.value = city.name;
+    option.textContent = city.name;
+    document.getElementById('citySearch').appendChild(option);
+  });
+
+});
+
+document.getElementById('citySearch').addEventListener('change', e => {
+  const city = cities.find(c => c.name === e.target.value);
+  if (city) selectCity(city);
+});
+
+document.getElementById('zoomIn').onclick = () => map.zoomIn();
+document.getElementById('zoomOut').onclick = () => map.zoomOut();
+
+document.getElementById('toggle3d').onclick = () => {
+  is3D = !is3D;
+  map.easeTo({
+    pitch: is3D ? 62 : 0,
+    bearing: is3D ? -15 : 0
+  });
+};
+
+document.getElementById('fullscreen').onclick = () => {
+  const wrapper = document.querySelector('.map-wrapper');
+  if (!document.fullscreenElement) {
+    wrapper.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+};
+</script>
+
+</body>
+</html>
+
